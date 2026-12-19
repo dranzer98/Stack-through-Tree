@@ -1,0 +1,53 @@
+# Conservative built-in policy for Stack-through-Tree.
+# Built-in rules only. No baseline, packs, or plugins.
+# C++ (.cpp) is analyzed. The committed PE32+ .exe is a binary and is not analyzed.
+# required-tests is omitted: this tree has no test files, so that rule
+# would fail the current sources for existing debt.
+# naming-conventions is omitted: DSAproject_stack_implementation.cpp
+# does not match snake_case.
+version: 1
+
+rules:
+  # Single compilation unit at the repository root. Current sources include
+  # only standard headers (iostream, malloc.h, math.h) and no local files.
+  architecture-boundaries:
+    severity: error
+    options:
+      layers:
+        - name: app
+          paths:
+            - "**/*.c"
+            - "**/*.cc"
+            - "**/*.cpp"
+            - "**/*.cxx"
+            - "**/*.h"
+            - "**/*.hh"
+            - "**/*.hpp"
+            - "**/*.hxx"
+          mayImport:
+            - app
+
+  no-circular-dependencies:
+    severity: error
+    options:
+      ignoreTypeOnly: true
+
+  # These headers are not included by the current source. Literal names
+  # also match the same specifier when a later change adds them.
+  no-forbidden-imports:
+    severity: error
+    options:
+      forbidden:
+        - windows.h
+        - winsock.h
+        - curl/curl.h
+
+  # Warn when the project readme, Git attributes, or checked-in binary change.
+  # Warning severity keeps a protected-path edit from failing the check.
+  protected-paths:
+    severity: warning
+    options:
+      paths:
+        - README.md
+        - .gitattributes
+        - DSAproject_stack_implementation.exe
